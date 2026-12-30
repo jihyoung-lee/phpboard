@@ -1,19 +1,16 @@
 <?php
-//[1]
-/*$mysqli = @mysqli_connect("localhost","root","0000","sign");
-if (! $mysqli){
-    echo "연결에 실패하였습니다..";
-    exit();
+$host = getenv('DB_HOST') ?: 'localhost';
+$user = getenv('DB_USER');
+$passWord = getenv('DB_PASSWORD');
+$dbName = getenv('DB_NAME');
+if ($user === false || $passWord === false || $dbName === false) {
+    http_response_code(500);
+    exit('Database configuration required.');
 }
-*/
-$host = 'localhost';
-$user = 'root';
-$passWord = '0000';
-$dbName = 'sign';
-
-$mysqli = new mysqli($host,$user,$passWord,$dbName);
-if (! $mysqli) {
-    echo "연결에 실패하였습니다..";
-    exit();
+mysqli_report(MYSQLI_REPORT_OFF);
+$mysqli = new mysqli($host, $user, $passWord, $dbName);
+if ($mysqli->connect_errno || !$mysqli->set_charset('utf8mb4')) {
+    http_response_code(500);
+    exit('Database connection failed.');
 }
 ?>

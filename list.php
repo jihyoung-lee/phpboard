@@ -22,12 +22,11 @@ while ($row = mysqli_fetch_row($result_set)){
 }
 */
 
-for ($i=1; $i<=$num; $i++) {
-    $row = mysqli_fetch_row($real_data);
+while ($row = mysqli_fetch_row($real_data)) {
     ?>
 
     <div>
-        <?  echo "<table class=\"table  table-hover table-condensed\" style='text-align: center'>";
+        <?php   echo "<table class=\"table  table-hover table-condensed\" style='text-align: center'>";
 
         echo "<td style='width: 50px '>".$row[0]."</td>";
         if(strlen($row[1])>20)
@@ -36,12 +35,12 @@ for ($i=1; $i<=$num; $i++) {
             $row[1]=str_replace($row[1],mb_substr($row[1],0,20,"utf-8")."...",$row[1]);
         }
         if($row[6]>0){ //댓글이 있으면 댓글 수 표시
-            echo "<td style='width: 500px '><a href='view.php?num=$row[0]'>".$row[1]."(".$row[6].")";"</td>";
+            echo "<td style='width: 500px '><a href='view.php?num=$row[0]'>".htmlspecialchars($row[1], ENT_QUOTES, "UTF-8")."(".$row[6].")";"</td>";
         }
         else{ // 없으면 표시 안함
-            echo "<td style='width: 500px'><a href='view.php?num=$row[0]'>".$row[1]."</td>";
+            echo "<td style='width: 500px'><a href='view.php?num=$row[0]'>".htmlspecialchars($row[1], ENT_QUOTES, "UTF-8")."</td>";
         }
-        echo "<td style='width: 150px' >".$row[2]."</td>";
+        echo "<td style='width: 150px' >".htmlspecialchars($row[2], ENT_QUOTES, "UTF-8")."</td>";
         echo "<td style='width: 50px'>".$row[3]."</td>";
         echo "<td style='width: 200px'>".$row[4]."</td>";
 
@@ -49,9 +48,7 @@ for ($i=1; $i<=$num; $i++) {
     </div>
 
     <?php
-    if ($row == false) {
-        exit;
-    }
+
 }
 
 

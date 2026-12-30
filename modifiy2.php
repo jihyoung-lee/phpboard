@@ -1,3 +1,17 @@
+<?php
+include_once "session.php";
+include "mysqli_connect.php";
+if (!isset($_SESSION['userid'])) { http_response_code(403); exit; }
+$num = filter_input(INPUT_POST, 'num', FILTER_VALIDATE_INT);
+if (!$num) { http_response_code(400); exit; }
+$userid = $_SESSION['userid'];
+$stmt = $mysqli->prepare("SELECT * FROM list WHERE list_no = ? AND userid_li = ?");
+$stmt->bind_param("is", $num, $userid);
+$stmt->execute();
+$result = $stmt->get_result();
+$array = mysqli_fetch_array($result);
+if (!$array) { http_response_code(403); exit; }
+?>
 
 <?php /*
  echo" <form action='modifiy.php' method='post'>";
@@ -35,11 +49,7 @@ echo"  </form>";*/?>
         <div class="container ">
 
             <?php
-            $num = $_POST['num'];
-            include "mysqli_connect.php";
-            $query = "select * from list where list_no = $num";
-            $result = mysqli_query($mysqli,$query);
-            $array = mysqli_fetch_array($result);?>
+            ?>
 
             <div class="row">
                 <div class="col-lg-5 col-md-offset-3">
@@ -55,12 +65,12 @@ glyphicon glyphicon-comment">  PHP BOARD </span></div>
 
                      <td class=\"active\" colspan='6' width="500"> TITLE </td>
                       </tr>
-            <?php echo    "<th style='text-align: center' colspan='6' width= '500px' ><textarea class=\"form-control\" rows=\"1\" name=\"title\">".$array[1]."</textarea></th>";?>
+            <?php echo    "<th style='text-align: center' colspan='6' width= '500px' ><textarea class=\"form-control\" rows=\"1\" name=\"title\">".htmlspecialchars($array[1], ENT_QUOTES, "UTF-8")."</textarea></th>";?>
                        <tr>
                         <td  class=\"active\" colspan='6' width=\"500\">CONTENT  </td>
                         </tr>
                         <tr>
-                            <?php echo    ' <th colspan="6" style="width: 500px ;hight: 500px; text-align: center"><textarea class="form-control" rows="3" name="content">'.$array[5].'</textarea></th>';?>
+                            <?php echo    ' <th colspan="6" style="width: 500px ;hight: 500px; text-align: center"><textarea class="form-control" rows="3" name="content">'.htmlspecialchars($array[5], ENT_QUOTES, 'UTF-8').'</textarea></th>';?>
 
                       </tr>
   <?php echo" <td><input type='hidden' name='num' value='$num'>";?>

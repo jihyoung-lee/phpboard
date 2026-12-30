@@ -1,51 +1,33 @@
-<?
+<?php
 session_start();
-$id = $_POST['id'];
-$pw = ($_POST['pw']);
-$pwc = ($_POST['pwc']);
-$name = $_POST['name'];
-$email = $_POST['email'];
-
-if ($pw!=$pwc)
-{
+$id = $_POST['id'] ?? '';
+$pw = $_POST['pw'] ?? '';
+$pwc = $_POST['pwc'] ?? '';
+$name = $_POST['name'] ?? '';
+$email = $_POST['email'] ?? '';
+foreach ([$id, $pw, $pwc, $name, $email] as $value) {
+    if (!is_string($value)) { http_response_code(400); exit; }
+}
+if ($pw !== $pwc || $pw === '') {
     echo "비밀번호와 비밀번호 확인이 서로 다릅니다.";
-    echo "<br>";
-    echo "<a href=signUp.html>back page</a>";
-    exit();
+    exit;
 }
-
 include "mysqli_connect.php";
-
-$cid = "select count(*) from userinfo where userid='$id'";
-$cidresult = mysqli_query($mysqli, $cid);
-$cidrows = mysqli_fetch_array($cidresult);
-
-if ($cidrows[0]==1)
-{
-    echo "중복된 아이디 입니다.";
-    echo "<br>";
-    echo "<a href=signUp.html>back page</a>";
-    exit();
+$stmt = $mysqli->prepare("SELECT COUNT(*) FROM userinfo WHERE userid = ?");
+$stmt->bind_param("s", $id);
+$stmt->execute();
+$stmt->bind_result($count);
+$stmt->fetch();
+$stmt->close();
+if ($count > 0) { echo "중복된 아이디 입니다."; exit; }
+$hash = password_hash($pw, PASSWORD_DEFAULT);
+$stmt = $mysqli->prepare("INSERT INTO userinfo (userid, userpw, name, email, permit) VALUES (?, ?, ?, ?, 0)");
+$stmt->bind_param("ssss", $id, $hash, $name, $email);
+if ($stmt->execute()) {
+    echo "<script>alert('회원가입이 완료되었습니다.');location.href='index.php';</script>";
+} else {
+    http_response_code(500);
+    echo "회원가입을 완료하지 못했습니다.";
 }
-//이부분이 자꾸 에러남 실패 원인 :You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near
-$query = "INSERT INTO userinfo (userid, userpw, name, email, permit) VALUES ('$id','$pw','$name','$email',0)";
-
-//$query = "INSERT INTO userinfo(userid,userpw,name,email,permit) VALUES ('aa','aa','aa','aa',0)";
-$signup = mysqli_query($mysqli,$query);
-
-if($signup) {
-    echo "<script>alert('회원가입이 완료되었습니다.')</script>";
-    echo "<script>location.href='index.php';</script>";
-} elseif (! $signup){
-    echo "실패 원인 :";
-    echo mysqli_error($mysqli);
-/*    echo $id;
-    echo $pw;
-    echo $pwc;
-    echo $name;
-    echo $email;
-    echo "<br>";*/
-}
-
+$stmt->close();
 include "mysqli_close.php";
-?>
