@@ -1,7 +1,8 @@
 
 <?php
 include 'navbar.php';
-$search = $_POST['search'];
+$search = $_POST['search'] ?? '';
+if (!is_string($search)) { http_response_code(400); exit; }
 echo"<center>";
 
 echo '<br />';
@@ -52,8 +53,11 @@ echo '        <div class="panel-heading"><span class="glyphicon glyphicon-search
 echo '</center>';
    echo "  </table>";
 include 'mysqli_connect.php';
-$query = "select * from list where title like'%$search%' or contents like '%$search%'";
-$result = mysqli_query($mysqli, $query);
+$like = '%' . $search . '%';
+$stmt = $mysqli->prepare("SELECT * FROM list WHERE title LIKE ? OR contents LIKE ?");
+$stmt->bind_param("ss", $like, $like);
+$stmt->execute();
+$result = $stmt->get_result();
 
 echo "<center>";
 echo "<table class=\"table table-dark table-hover table-condensed\"style='text-align: center'>";

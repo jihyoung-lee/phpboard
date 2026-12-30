@@ -3,7 +3,10 @@ include 'mysqli_connect.php';
 
 
 include 'test.php';
-$num = $_GET['num'];
+$num = filter_input(INPUT_GET, 'num', FILTER_VALIDATE_INT);
+if (!$num) { http_response_code(400); exit; }
+if (!isset($_SESSION['csrf'])) { $_SESSION['csrf'] = bin2hex(random_bytes(32)); }
+$csrf = $_SESSION['csrf'];
 $select_query = "select * from list where list_no = $num";
 $result_set = mysqli_query($mysqli,$select_query);
 $query="update list set  viewcnt=viewcnt+1 WHERE list_no=".$num;
@@ -54,8 +57,9 @@ echo"<table>";
 if(isset($_SESSION['userid'])){
     if($_SESSION['userid'] == $row[2]) {//세션값과 작성자 아이디가 같은지 비교
 
-        echo "<td><form action='delete.php' method='get'>";
+        echo "<td><form action='delete.php' method='post'>";
         echo "<input type='hidden' name='num' value='$num'>";
+        echo "<input type='hidden' name='csrf' value='$csrf'>";
         echo "<input type='submit' class=\"btn btn-danger\" style=\"background-color:transparent;  border:0px transparent solid;\"  value='✖️'>";
         echo "</form></td>";
 

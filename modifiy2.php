@@ -35,7 +35,8 @@ echo"  </form>";*/?>
         <div class="container ">
 
             <?php
-            $num = $_POST['num'];
+            $num = filter_input(INPUT_POST, 'num', FILTER_VALIDATE_INT);
+            if (!$num) { http_response_code(400); exit; }
             include "mysqli_connect.php";
             $query = "select * from list where list_no = $num";
             $result = mysqli_query($mysqli,$query);
