@@ -1,8 +1,9 @@
-
 <?php
-include 'navbar.php';
+include_once 'session.php';
+include 'mysqli_connect.php';
 $search = $_POST['search'] ?? '';
 if (!is_string($search)) { http_response_code(400); exit; }
+include 'navbar.php';
 echo"<center>";
 
 echo '<br />';
@@ -30,7 +31,7 @@ echo '     <div class="row">';
 echo '        <div class="col-lg-6 col-md-offset-3">';
 echo '    <div class="panel panel-success">';
 
-echo '        <div class="panel-heading"><span class="glyphicon glyphicon-search">  "'.$search.'" 검색결과 </span></div>';
+echo '        <div class="panel-heading"><span class="glyphicon glyphicon-search">  "'.htmlspecialchars($search, ENT_QUOTES, 'UTF-8').'" 검색결과 </span></div>';
  echo '   <table class="table"   >';
 
 
@@ -74,13 +75,13 @@ while ($row = mysqli_fetch_row($result)){
         $row[1]=str_replace($row[1],mb_substr($row[1],0,20,"utf-8").".......",$row[1]);
     }
     if($row[6]>0){ //댓글이 있으면 댓글 수 표시
-        echo "<td style='width: 500px '><a href='view.php?num=$row[0]'>".$row[1]."(".$row[6].")";"</td>";
+        echo "<td style='width: 500px '><a href='view.php?num=$row[0]'>".htmlspecialchars($row[1], ENT_QUOTES, "UTF-8")."(".$row[6].")";"</td>";
     }
     else{ // 없으면 표시 안함
-        echo "<td style='width: 500px'><a href='view.php?num=$row[0]'>".$row[1]."</td>";
+        echo "<td style='width: 500px'><a href='view.php?num=$row[0]'>".htmlspecialchars($row[1], ENT_QUOTES, "UTF-8")."</td>";
     }
 
-    echo "<td style='width: 150px'>".$row[2]."</td>";
+    echo "<td style='width: 150px'>".htmlspecialchars($row[2], ENT_QUOTES, "UTF-8")."</td>";
     echo "<td style='width: 50px'>".$row[3]."</td>";
     echo "<td style='width: 200px'>".$row[4]."</td>";
 }

@@ -27,7 +27,7 @@
 <body>
 
 <!------ Include the above in your HEAD tag ---------->
-<? include 'session.php'; ?>
+<?php  include 'session.php'; ?>
 <div class="navbar">
     <div class="navbar-inner">
         <div class="container">
@@ -46,14 +46,14 @@
                     <li class="divider-vertical"></li>
                     <ul class="nav">
 
-                    <?
+                    <?php
                     include "mysqli_connect.php";
 
                    /* if (isset($_SESSION['userid'])) {
                         $id = $_SESSION['userid'];
 
 
-                            echo   '<li ><a href="#"><span class="glyphicon glyphicon-off" ></span>  Welcome    '.$id.'!</a></li>';
+                            echo   '<li ><a href="#"><span class="glyphicon glyphicon-off" ></span>  Welcome    '.htmlspecialchars($id, ENT_QUOTES, 'UTF-8').'!</a></li>';
                         }
                       $id = $_SESSION['userid'];  else{
                             echo '<li ><a href="#"><span class="glyphicon glyphicon-off" ></span> 로그인 해주세요</a></li>';
@@ -63,16 +63,19 @@
                     <li class="dropdown">
 
 
-                            <? if(isset($_SESSION['userid'])){
+                            <?php  if(isset($_SESSION['userid'])){
                                 $id = $_SESSION['userid'];
-echo'         <a href="#" class="dropdown-toggle" data-toggle="dropdown"><span class="glyphicon glyphicon-off">  Welcome  '.$id.'!</span> </a>';
+echo'         <a href="#" class="dropdown-toggle" data-toggle="dropdown"><span class="glyphicon glyphicon-off">  Welcome  '.htmlspecialchars($id, ENT_QUOTES, 'UTF-8').'!</span> </a>';
     echo'           <ul class="dropdown-menu">';
                            echo' <li><a href="write.html">Write</a></li>';
                             echo'  <li><a href="#">My profile</a></li>';
 
-                                $query_1 = "select * from list where userid_li like'$id'";
-                                $result= mysqli_query($mysqli,$query_1);
-                                $count = mysqli_num_rows($result);
+                                $navStmt = $mysqli->prepare("SELECT COUNT(*) FROM list WHERE userid_li = ?");
+                                $navStmt->bind_param("s", $id);
+                                $navStmt->execute();
+                                $navStmt->bind_result($count);
+                                $navStmt->fetch();
+                                $navStmt->close();
                                 echo'<li><a href="#">My contents  <span class="badge">'.$count.'</span></a></li>';
 
 

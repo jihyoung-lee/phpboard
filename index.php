@@ -1,3 +1,4 @@
+<?php include_once "session.php"; ?>
 
 <html lang="en">
 <head>
@@ -6,7 +7,7 @@
 </head>
 
 <body>
-<? include 'test.php'; ?>
+<?php  include 'test.php'; ?>
 
 <center>
 
@@ -34,7 +35,7 @@
                 $num = mysqli_num_rows($data);
 
                 $page = '';
-                $page = isset($_GET['page']) ? $_GET['page'] :1; // isset 함수를 이용해 get에 값이 있는지 확인 하고 없다면 1을 넣어줌
+                $page = max(1, filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT) ?: 1); // isset 함수를 이용해 get에 값이 있는지 확인 하고 없다면 1을 넣어줌
 
                 $list = 10;
                 $block = 3;
@@ -70,19 +71,19 @@
   <ul class="pagination">
 
 
-                <?
+                <?php
                 for ($p=$s_page; $p<=$e_page; $p++) {
                     ?>
-                    <?
+                    <?php
                     if ($pageNum > 1) {
                     for ($i=$s_page;$p<=$e_page;$p++) {
                     // 현재 페이지가 아니면 링크 걸기
                     if ($page != $p){?>
-                    <li>  <a href="<?php  $PHP_SELP ?>?page=<?=$p?>"><?echo $p;?></a></li>
+                    <li>  <a href="index.php?page=<?=$p?>"><?php echo $p;?></a></li>
 
-                   <? }else{?>
-                    <li class="active"> <a href="<?php  $PHP_SELP ?>?page=<?=$p?>"><?echo $p;?></a></li>
-                  <?  }
+                   <?php  }else{?>
+                    <li class="active"> <a href="index.php?page=<?=$p?>"><?php echo $p;?></a></li>
+                  <?php   }
                     }
                     }?>
 
@@ -119,7 +120,7 @@ glyphicon glyphicon-comment">  PHP BOARD </span></div>
             <td width="50">VIEW</td>
             <td width="200">DATE</td>
 
-            <? include 'list.php';?>
+            <?php  include 'list.php';?>
         </tr>
         </div>
 
